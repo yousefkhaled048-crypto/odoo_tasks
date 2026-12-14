@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_promo_free_line" model="ir.ui.view">
+        <field name="name">sale.order.form.promo.free.line</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Free lines in green -->
+            <xpath expr="//field[@name='order_line']/list" position="attributes">
+                <attribute name="decoration-success">is_promo_free_line</attribute>
+            </xpath>
+
+            <!-- Field must be in the list to be used in readonly expressions -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="before">
+                <field name="is_promo_free_line" column_invisible="True"/>
+            </xpath>
+
+            <!-- Lock the free lines: they are computed by the promotion -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="readonly">not product_updatable or is_promo_free_line</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="readonly">is_downpayment or is_promo_free_line</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">qty_invoiced &gt; 0 or is_promo_free_line</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="attributes">
+                <attribute name="readonly">is_promo_free_line</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

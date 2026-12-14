@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_promo_multi_program"
+              name="Multi Product Promotions"
+              parent="sale.product_menu_catalog"
+              action="promo_multi_program_action"
+              sequence="30"/>
+</odoo>
