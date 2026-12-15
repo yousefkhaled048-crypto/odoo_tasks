@@ -16,30 +16,24 @@ class SaleOrder(models.Model):
         ])
         rules = self.env['promo.multi.discount.rule']
         for program in programs:
-            if program._is_valid_on(order_date):
+            if program._is_valid_on(order_date) and program._is_applicable_to_order(self):
                 rules |= program.discount_rule_ids.filtered('active')
         return rules
 
     def _get_promo_eligible_discount_rules(self, rules, paid_lines):
-        """Rules whose condition is met by the paid lines."""
-        qty_by_product = defaultdict(float)
-        amount_by_product = defaultdict(float)
-        for line in paid_lines:
-            pid = line.product_id.id
-            qty_by_product[pid] += line.product_uom_id._compute_quantity(
-                line.product_uom_qty, line.product_id.uom_id,
-            )
-            amount_by_product[pid] += line.price_subtotal
-        total_qty = sum(qty_by_product.values())
-        total_amount = sum(amount_by_product.values())
-
+        """Rules whose condition is met by the paid lines allowed for their program."""
         eligible = rules.browse()
         for rule in rules:
-            if rule.scope == 'order':
-                qty, amount = total_qty, total_amount
-            else:
-                qty = qty_by_product.get(rule.product_id.id, 0.0)
-                amount = amount_by_product.get(rule.product_id.id, 0.0)
+            lines = paid_lines.filtered(
+                lambda l: rule.program_id._is_product_allowed(l.product_id)
+            )
+            if rule.scope == 'product':
+                lines = lines.filtered(lambda l: l.product_id == rule.product_id)
+            qty = sum(
+                l.product_uom_id._compute_quantity(l.product_uom_qty, l.product_id.uom_id)
+                for l in lines
+            )
+            amount = sum(lines.mapped('price_subtotal'))
             value = qty if rule.condition_type == 'min_qty' else amount
             if float_compare(value, rule.condition_value, precision_digits=4) >= 0:
                 eligible |= rule
@@ -61,6 +55,8 @@ class SaleOrder(models.Model):
             for line in paid_lines:
                 best = None
                 for rule in eligible:
+                    if not rule.program_id._is_product_allowed(line.product_id):
+                        continue
                     if rule.scope == 'product' and rule.product_id != line.product_id:
                         continue
                     if best is None or rule.discount_percent > best.discount_percent:

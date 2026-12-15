@@ -18,6 +18,9 @@ class SaleOrderLine(models.Model):
         'promo.multi.discount.rule', string="Promotion Discount Rule",
         copy=False, readonly=True, ondelete='set null',
     )
+    is_promo_points_line = fields.Boolean(
+        string="Loyalty Points Redemption Line", copy=False, readonly=True,
+    )
 
     def _compute_discount(self):
         free_lines = self.filtered('is_promo_free_line')

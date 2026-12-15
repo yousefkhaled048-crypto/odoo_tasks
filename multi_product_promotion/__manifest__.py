@@ -8,6 +8,7 @@
         'security/ir.model.access.csv',
         'data/promo_data.xml',
         'views/promo_multi_program_views.xml',
+        'views/promo_points_views.xml',
         'views/promo_menus.xml',
         'views/sale_order_views.xml',
     ],

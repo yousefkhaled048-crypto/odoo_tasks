@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="promo_multi_points_move_view_list" model="ir.ui.view">
+        <field name="name">promo.multi.points.move.list</field>
+        <field name="model">promo.multi.points.move</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="program_id"/>
+                <field name="order_id"/>
+                <field name="move_type"/>
+                <field name="points" sum="Total"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="promo_multi_points_move_view_form" model="ir.ui.view">
+        <field name="name">promo.multi.points.move.form</field>
+        <field name="model">promo.multi.points.move</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="id"/>
+                            <field name="program_id" readonly="id"/>
+                            <field name="move_type" readonly="id"/>
+                        </group>
+                        <group>
+                            <field name="points" readonly="id"/>
+                            <field name="date" readonly="id"/>
+                            <field name="order_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="note" readonly="id" placeholder="Reason for the manual adjustment"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="promo_multi_points_move_view_search" model="ir.ui.view">
+        <field name="name">promo.multi.points.move.search</field>
+        <field name="model">promo.multi.points.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="program_id"/>
+                <field name="order_id"/>
+                <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_program" string="Program" context="{'group_by': 'program_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="promo_multi_points_move_action" model="ir.actions.act_window">
+        <field name="name">Loyalty Points Ledger</field>
+        <field name="res_model">promo.multi.points.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_partner': 1, 'default_move_type': 'adjust'}</field>
+    </record>
+</odoo>

@@ -12,9 +12,8 @@ class SaleOrder(models.Model):
     # Helpers
     # ------------------------------------------------------------------
     def _get_promo_rules_by_product(self):
-        """Return {product_id: rule} from the valid Buy X Get Y programs of the
-        order company. The first program (by sequence) wins when a product
-        is in several."""
+        """Return {product_id: rule} from the valid Buy X Get Y programs whose
+        general conditions are met. The first program (by sequence) wins."""
         self.ensure_one()
         order_date = (self.date_order or fields.Datetime.now()).date()
         programs = self.env['promo.multi.program'].sudo().search([
@@ -25,8 +24,11 @@ class SaleOrder(models.Model):
         for program in programs:
             if not program._is_valid_on(order_date):
                 continue
+            if not program._is_applicable_to_order(self):
+                continue
             for rule in program.rule_ids.filtered('active'):
-                rules.setdefault(rule.product_id.id, rule)
+                if program._is_product_allowed(rule.product_id):
+                    rules.setdefault(rule.product_id.id, rule)
         return rules
 
     @api.model
@@ -42,6 +44,7 @@ class SaleOrder(models.Model):
             and not l.display_type
             and not l.is_promo_free_line
             and not l.is_promo_discount_line
+            and not l.is_promo_points_line
             and not l.is_reward_line
             and not l.is_downpayment
         )
@@ -65,12 +68,14 @@ class SaleOrder(models.Model):
     # Core logic
     # ------------------------------------------------------------------
     def _apply_multi_promotions(self):
-        """Dispatcher: runs every promotion type on the draft/sent orders."""
+        """Dispatcher: runs every promotion type on the draft/sent orders.
+        The order matters: points redemption uses the discounted amounts."""
         if self.env.context.get('skip_multi_promotion'):
             return
         orders = self.filtered(lambda o: o.state in ('draft', 'sent'))
         orders._apply_buy_x_get_y_promotions()
         orders._apply_discount_promotions()
+        orders._apply_points_redemption()
 
     def _apply_buy_x_get_y_promotions(self):
         for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
@@ -132,10 +137,16 @@ class SaleOrder(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if 'order_line' in vals:
+        trigger_fields = {
+            'order_line', 'partner_id', 'pricelist_id', 'date_order',
+            'promo_points_program_id', 'promo_points_to_redeem',
+        }
+        if trigger_fields & set(vals):
             self._apply_multi_promotions()
         return res
 
     def action_confirm(self):
         self._apply_multi_promotions()
-        return super().action_confirm()
+        res = super().action_confirm()
+        self._create_points_moves()
+        return res

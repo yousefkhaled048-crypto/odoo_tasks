@@ -12,18 +12,31 @@
             <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="before">
                 <field name="is_promo_free_line" column_invisible="True"/>
                 <field name="is_promo_discount_line" column_invisible="True"/>
+                <field name="is_promo_points_line" column_invisible="True"/>
             </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
-                <attribute name="readonly">not product_updatable or is_promo_free_line or is_promo_discount_line</attribute>
+                <attribute name="readonly">not product_updatable or is_promo_free_line or is_promo_discount_line or is_promo_points_line</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
-                <attribute name="readonly">is_downpayment or is_promo_free_line or is_promo_discount_line</attribute>
+                <attribute name="readonly">is_downpayment or is_promo_free_line or is_promo_discount_line or is_promo_points_line</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
-                <attribute name="readonly">qty_invoiced &gt; 0 or is_promo_free_line or is_promo_discount_line</attribute>
+                <attribute name="readonly">qty_invoiced &gt; 0 or is_promo_free_line or is_promo_discount_line or is_promo_points_line</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="attributes">
-                <attribute name="readonly">is_promo_free_line or is_promo_discount_line</attribute>
+                <attribute name="readonly">is_promo_free_line or is_promo_discount_line or is_promo_points_line</attribute>
+            </xpath>
+
+            <!-- Loyalty points redemption -->
+            <xpath expr="//group[@name='partner_details']" position="inside">
+                <field name="promo_points_program_id"
+                       readonly="state not in ('draft', 'sent')"
+                       options="{'no_create': True}"/>
+                <field name="promo_points_balance"
+                       invisible="not promo_points_program_id"/>
+                <field name="promo_points_to_redeem"
+                       invisible="not promo_points_program_id"
+                       readonly="state not in ('draft', 'sent')"/>
             </xpath>
         </field>
     </record>

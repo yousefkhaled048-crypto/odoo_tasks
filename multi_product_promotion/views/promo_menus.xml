@@ -5,4 +5,9 @@
               parent="sale.product_menu_catalog"
               action="promo_multi_program_action"
               sequence="30"/>
+    <menuitem id="menu_promo_multi_points_move"
+              name="Loyalty Points Ledger"
+              parent="sale.product_menu_catalog"
+              action="promo_multi_points_move_action"
+              sequence="40"/>
 </odoo>

@@ -39,6 +39,11 @@
                         <group>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
+                        <group string="Loyalty Points" invisible="program_type != 'loyalty'">
+                            <field name="earn_amount_step"/>
+                            <field name="earn_points"/>
+                            <field name="point_value"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="Product Rules" name="rules" invisible="program_type != 'buy_x_get_y'">
@@ -64,6 +69,19 @@
                                     <field name="active" widget="boolean_toggle"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Conditions" name="conditions">
+                            <group>
+                                <group string="Customers">
+                                    <field name="partner_ids" widget="many2many_tags"/>
+                                    <field name="partner_category_ids" widget="many2many_tags"/>
+                                </group>
+                                <group string="Restrictions">
+                                    <field name="pricelist_ids" widget="many2many_tags"/>
+                                    <field name="product_category_ids" widget="many2many_tags"/>
+                                    <field name="min_order_amount"/>
+                                </group>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

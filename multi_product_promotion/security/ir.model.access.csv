@@ -5,3 +5,5 @@ access_promo_multi_rule_user,promo.multi.rule user,model_promo_multi_rule,sales_
 access_promo_multi_rule_manager,promo.multi.rule manager,model_promo_multi_rule,sales_team.group_sale_manager,1,1,1,1
 access_promo_multi_discount_rule_user,promo.multi.discount.rule user,model_promo_multi_discount_rule,sales_team.group_sale_salesman,1,0,0,0
 access_promo_multi_discount_rule_manager,promo.multi.discount.rule manager,model_promo_multi_discount_rule,sales_team.group_sale_manager,1,1,1,1
+access_promo_multi_points_move_user,promo.multi.points.move user,model_promo_multi_points_move,sales_team.group_sale_salesman,1,0,0,0
+access_promo_multi_points_move_manager,promo.multi.points.move manager,model_promo_multi_points_move,sales_team.group_sale_manager,1,0,1,0
