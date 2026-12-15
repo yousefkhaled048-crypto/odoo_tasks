@@ -7,6 +7,7 @@
             <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="program_type"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="rule_count"/>
@@ -31,6 +32,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="program_type"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
                         </group>
@@ -39,13 +41,26 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Product Rules" name="rules">
+                        <page string="Product Rules" name="rules" invisible="program_type != 'buy_x_get_y'">
                             <field name="rule_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id"/>
                                     <field name="buy_qty"/>
                                     <field name="free_qty"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Discount Rules" name="discount_rules" invisible="program_type != 'discount'">
+                            <field name="discount_rule_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="scope"/>
+                                    <field name="product_id" readonly="scope == 'order'" required="scope == 'product'"/>
+                                    <field name="condition_type"/>
+                                    <field name="condition_value"/>
+                                    <field name="discount_percent"/>
                                     <field name="active" widget="boolean_toggle"/>
                                 </list>
                             </field>
