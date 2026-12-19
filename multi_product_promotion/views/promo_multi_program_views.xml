@@ -47,8 +47,8 @@
                     </group>
                     <notebook>
                         <page string="Product Rules" name="rules" invisible="program_type != 'buy_x_get_y'">
-                            <field name="rule_ids">
-                                <list editable="bottom">
+                            <field name="rule_ids" context="{'active_test': False}">
+                                <list editable="bottom" decoration-muted="not active">
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id"/>
                                     <field name="buy_qty"/>
@@ -58,8 +58,8 @@
                             </field>
                         </page>
                         <page string="Discount Rules" name="discount_rules" invisible="program_type != 'discount'">
-                            <field name="discount_rule_ids">
-                                <list editable="bottom">
+                            <field name="discount_rule_ids" context="{'active_test': False}">
+                                <list editable="bottom" decoration-muted="not active">
                                     <field name="sequence" widget="handle"/>
                                     <field name="scope"/>
                                     <field name="product_id" readonly="scope == 'order'" required="scope == 'product'"/>
