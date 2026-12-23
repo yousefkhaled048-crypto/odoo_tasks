@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_equipment_timesheet_user,equipment.timesheet.user,model_equipment_timesheet,,1,1,1,1
+access_equipment_timesheet_manager,equipment.timesheet.manager,model_equipment_timesheet,,1,1,1,1
+access_equipment_timesheet_line_user,equipment.timesheet.line.user,model_equipment_timesheet_line,,1,1,1,1
+access_equipment_timesheet_line_manager,equipment.timesheet.line.manager,model_equipment_timesheet_line,,1,1,1,1
+access_equipment_timesheet_month_wizard,equipment.timesheet.month.wizard,model_equipment_timesheet_month_wizard,,1,1,1,1
+access_supplier_timesheet_print_wizard,supplier.timesheet.print.wizard,model_supplier_timesheet_print_wizard,base.group_user,1,1,1,1

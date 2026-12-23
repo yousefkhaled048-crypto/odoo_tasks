@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_sale_supplier_timesheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="order">
+                <t t-set="company" t-value="order.company_id"/>
+                <!-- صفحة مستقلة لكل Purchase Order -->
+                <t t-foreach="order._get_supplier_purchase_orders()" t-as="po">
+                    <t t-call="web.external_layout">
+                        <t t-set="data" t-value="order._get_supplier_timesheet_data(po)"/>
+                        <div class="page" style="font-size: 11px;">
+                            <h3 class="text-center mb-3">MONTHLY TIME SHEET</h3>
+
+                            <table class="table table-sm table-bordered mb-3" style="table-layout: fixed; width: 100%;">
+                                <tr>
+                                    <td style="width: 40%;"><strong>Name of Suppliers:</strong> <t t-out="data['supplier_name']"/></td>
+                                    <td style="width: 30%;"><strong>Billing Month:</strong> <t t-out="data['billing_month']"/></td>
+                                    <td style="width: 30%;"><strong>Date of Inv Prepare:</strong> <t t-out="data['prepare_date']"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Project:</strong> <t t-out="data['project_name']"/></td>
+                                    <td><strong>PO No.:</strong> <t t-out="data['po_number']"/></td>
+                                    <td><strong>Time Sheet No.:</strong> <t t-out="data['timesheet_no']"/></td>
+                                </tr>
+                            </table>
+
+                            <table class="table table-sm table-bordered text-center align-middle" style="table-layout: fixed; width: 100%;">
+                                <thead style="display: table-header-group;">
+                                    <tr style="background-color: #f2f2f2;">
+                                        <th style="width: 3%; padding: 3px 1px;">S NO</th>
+                                        <th style="width: 19%;" class="text-start">Name of Eqp &amp; Empl</th>
+                                        <t t-foreach="range(1, 32)" t-as="day">
+                                            <th style="width: 1.9%; padding: 3px 0; font-size: 9px;"><t t-out="day"/></th>
+                                        </t>
+                                        <th style="width: 5.5%; padding: 3px 1px;">Hours</th>
+                                        <th style="width: 5.5%; padding: 3px 1px;">Rate</th>
+                                        <th style="width: 8%; padding: 3px 1px;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['lines']" t-as="line" style="page-break-inside: avoid;">
+                                        <td><t t-out="line['s_no']"/></td>
+                                        <td class="text-start" style="word-wrap: break-word;"><t t-out="line['description']"/></td>
+                                        <t t-foreach="line['day_codes']" t-as="code">
+                                            <td style="padding: 3px 0; font-size: 8px;"><t t-out="code"/></td>
+                                        </t>
+                                        <td><t t-out="'%.2f' % line['hours']"/></td>
+                                        <td><t t-out="'%.2f' % line['rate']"/></td>
+                                        <td class="text-end"><t t-out="'{:,.2f}'.format(line['subtotal'])"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="row mt-3" style="page-break-inside: avoid;">
+                                <div class="col-7">
+                                    <p class="mt-4"><strong>Approved By:</strong> ______________________________</p>
+                                </div>
+                                <div class="col-5">
+                                    <table class="table table-sm table-bordered">
+                                        <tr>
+                                            <th>Total Hours</th>
+                                            <td class="text-end"><t t-out="'%.2f' % data['grand_hours']"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Total</th>
+                                            <td class="text-end"><t t-out="'{:,.2f}'.format(data['grand_subtotal'])"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th>VAT (<t t-out="'%.0f' % data['vat_rate']"/>%)</th>
+                                            <td class="text-end"><t t-out="'{:,.2f}'.format(data['grand_vat'])"/></td>
+                                        </tr>
+                                        <tr style="background-color: #f2f2f2;">
+                                            <th>Net Total</th>
+                                            <td class="text-end"><strong><t t-out="'{:,.2f}'.format(data['net_total'])"/></strong></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

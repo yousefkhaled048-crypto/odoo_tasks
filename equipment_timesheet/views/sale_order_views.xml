@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_rental_timesheet" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.rental.timesheet</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Smart Button لعرض عدد الـ Purchase Orders المرتبطة بالمعدات -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_purchase_orders"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shopping-cart"
+                        invisible="purchase_order_count == 0">
+                    <field name="purchase_order_count" widget="statinfo" string="Purchase Orders"/>
+                </button>
+            </xpath>
+
+            <!-- إخفاء Statusbar الأصلي لـ sale.order -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- إخفاء أزرار Send و Send PRO-FORMA -->
+            <xpath expr="//header/button[@id='quotation_send_primary']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='send_proforma_primary']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='send_proforma']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='quotation_send']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- إخفاء زر Confirm الأساسي -->
+            <xpath expr="//header/button[@id='action_confirm']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_confirm' and not(@id)]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_preview_sale_order']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_draft']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- إخفاء أزرار Create Invoice الأصلية والإبقاء على Order Invoice فقط -->
+            <xpath expr="//header/button[@id='create_invoice']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='create_invoice_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+
+            <!-- أزرار الانتقال لكل Stage داخل الهيدر (بدون statusbar) -->
+            <xpath expr="//header" position="inside">
+                <button name="action_confirm_rental"
+                        type="object"
+                        string="Rental Confirmed"
+                        class="btn-primary"
+                        invisible="rental_stage != 'quotation'"/>
+                <button name="action_reserve_equipment"
+                        type="object"
+                        string="Equipment Reservation"
+                        class="btn-primary"
+                        invisible="rental_stage != 'rental_confirmed'"/>
+                <button name="action_mark_delivery"
+                        type="object"
+                        string="Delivery"
+                        class="btn-primary"
+                        invisible="rental_stage != 'equipment_reservation'"/>
+                <button name="action_start_on_hire"
+                        type="object"
+                        string="Validate Delivery"
+                        class="btn-primary"
+                        invisible="rental_stage != 'delivery'"/>
+                <button name="action_mark_invoiced"
+                        type="object"
+                        string="Order Invoice"
+                        class="btn-primary"
+                        invisible="rental_stage not in ('on_hire', 'invoiced')"/>
+                <button name="action_set_quotation"
+                        type="object"
+                        string="Reset to Quotation"
+                        invisible="rental_stage != 'cancel'"/>
+                <button name="action_print_supplier_timesheet"
+                        type="object"
+                        string="Supplier Time Sheet"
+                        icon="fa-file-pdf-o"/>
+            </xpath>
+
+            <!-- وضع شارة الحالة في أقصى اليمين بمحاذاة عنوان الـ Sale Order -->
+            <xpath expr="//sheet//div[contains(@class, 'oe_title')]" position="replace">
+                <div class="d-flex justify-content-between align-items-start w-100">
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <!-- ضمان تحميل قيمة rental_stage في الواجهة للشارة والأزرار -->
+                        <field name="rental_stage" invisible="1"/>
+                    </div>
+                    <div name="rental_stage_badge_box" class="ms-auto pt-1">
+                        <span class="badge rounded-pill text-bg-success fs-6"
+                              invisible="rental_stage != 'quotation'">Quotation</span>
+                        <span class="badge rounded-pill text-bg-primary fs-6"
+                              invisible="rental_stage != 'rental_confirmed'">Rental Confirmed</span>
+                        <span class="badge rounded-pill text-bg-info fs-6"
+                              invisible="rental_stage != 'equipment_reservation'">Equipment Reservation</span>
+                        <span class="badge rounded-pill text-bg-warning fs-6"
+                              invisible="rental_stage != 'delivery'">Delivery</span>
+                        <span class="badge rounded-pill text-bg-dark fs-6"
+                              invisible="rental_stage != 'on_hire'">On Hire</span>
+                        <span class="badge rounded-pill text-bg-secondary fs-6"
+                              invisible="rental_stage != 'invoiced'">Order Invoice</span>
+                        <span class="badge rounded-pill text-bg-danger fs-6"
+                              invisible="rental_stage != 'cancel'">Cancelled</span>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- الحقول الإضافية في العمود الأيسر والأيمن -->
+            <xpath expr="//group[@name='partner_details']" position="inside">
+                <field name="attention_to"/>
+                <field name="include_position_designation"/>
+                <field name="contract_number"/>
+                <field name="project_id"/>
+                <field name="timesheet_progress" readonly="1"/>
+            </xpath>
+
+            <xpath expr="//group[@name='order_details']//field[@name='payment_term_id']" position="after">
+                <field name="supplier_po_number" readonly="1"/>
+            </xpath>
+
+            <!-- إضافة عمود الـ PO وزر Upload Timesheet و Total Hours داخل Order Lines -->
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="after">
+                <field name="purchase_order_id"
+                       optional="show"
+                       options="{'no_create': True}"/>
+                <field name="total_timesheet_hours" readonly="1" sum="Total Hours"/>
+                <button name="action_open_timesheet_wizard"
+                        type="object"
+                        string="Upload Timesheet"
+                        icon="fa-clock-o"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

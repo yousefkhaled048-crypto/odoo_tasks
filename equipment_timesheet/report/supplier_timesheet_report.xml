@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_sale_supplier_timesheet" model="report.paperformat">
+        <field name="name">Supplier Time Sheet (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">28</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">35</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_sale_supplier_timesheet" model="ir.actions.report">
+        <field name="name">Supplier Time Sheet</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">equipment_timesheet.report_sale_supplier_timesheet</field>
+        <field name="report_file">equipment_timesheet.report_sale_supplier_timesheet</field>
+        <field name="paperformat_id" ref="paperformat_sale_supplier_timesheet"/>
+        <field name="print_report_name">'Supplier_TimeSheet_%s' % (object.name)</field>
+    </record>
+</odoo>
